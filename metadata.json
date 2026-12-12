@@ -1,0 +1,6 @@
+{
+  "name": "NileSpeak",
+  "description": "An Arabic-guided English-learning Android app taking Egyptian university learners from zero (A0) to confident spoken fluency with speaking practice, spaced repetition, and an AI conversation tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

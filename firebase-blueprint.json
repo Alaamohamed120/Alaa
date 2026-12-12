@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner profile, preferences, streaks, and speaking summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the learner" },
+        "displayName": { "type": "string", "description": "Learner display name" },
+        "currentLevel": { "type": "string", "enum": ["A0", "A1", "A2", "B1", "B2"] },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily study goal in minutes (5, 10, 15, 20)" },
+        "preferredAccent": { "type": "string", "enum": ["US", "UK"] },
+        "speechRate": { "type": "number", "description": "TTS playback speed multiplier" },
+        "arabicHelpEnabled": { "type": "boolean" },
+        "leaderboardOptIn": { "type": "boolean" },
+        "microModeEnabled": { "type": "boolean" },
+        "darkModePref": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "fontScalePref": { "type": "string", "enum": ["NORMAL", "LARGE"] },
+        "streakDays": { "type": "integer" },
+        "totalXp": { "type": "integer" },
+        "studyMinutesTotal": { "type": "integer" },
+        "wordsLearnedCount": { "type": "integer" },
+        "speakingAccuracySum": { "type": "number" },
+        "speakingAttemptsCount": { "type": "integer" },
+        "lastActiveDate": { "type": "string" },
+        "placementCompleted": { "type": "boolean" },
+        "reminderHour": { "type": "integer" },
+        "reminderMinute": { "type": "integer" },
+        "reminderEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "currentLevel",
+        "dailyGoalMinutes",
+        "preferredAccent",
+        "speechRate",
+        "arabicHelpEnabled",
+        "leaderboardOptIn",
+        "microModeEnabled",
+        "darkModePref",
+        "fontScalePref",
+        "streakDays",
+        "totalXp",
+        "studyMinutesTotal",
+        "wordsLearnedCount",
+        "speakingAccuracySum",
+        "speakingAttemptsCount",
+        "lastActiveDate",
+        "placementCompleted",
+        "reminderHour",
+        "reminderMinute",
+        "reminderEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Per-lesson completion and best score record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "unitId": { "type": "string" },
+        "levelId": { "type": "string", "enum": ["A0", "A1", "A2", "B1", "B2"] },
+        "completed": { "type": "boolean" },
+        "bestScore": { "type": "integer" },
+        "attemptsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "lessonId", "unitId", "levelId", "completed", "bestScore", "attemptsCount", "createdAt", "updatedAt"]
+    },
+    "ReviewItem": {
+      "title": "ReviewItem",
+      "description": "SM-2 spaced repetition item for vocabulary and mistake review.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "vocabId": { "type": "string" },
+        "word": { "type": "string" },
+        "ipa": { "type": "string" },
+        "meaningAr": { "type": "string" },
+        "exampleEn": { "type": "string" },
+        "exampleAr": { "type": "string" },
+        "soundTipAr": { "type": "string" },
+        "levelId": { "type": "string", "enum": ["A0", "A1", "A2", "B1", "B2"] },
+        "easeFactor": { "type": "number" },
+        "intervalDays": { "type": "integer" },
+        "repetitions": { "type": "integer" },
+        "dueAtMillis": { "type": "integer" },
+        "lastQuality": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "savedByUser": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "vocabId", "word", "ipa", "meaningAr", "exampleEn", "exampleAr", "soundTipAr",
+        "levelId", "easeFactor", "intervalDays", "repetitions", "dueAtMillis", "lastQuality",
+        "wrongCount", "savedByUser", "createdAt", "updatedAt"
+      ]
+    },
+    "Attempt": {
+      "title": "Attempt",
+      "description": "Immutable exercise or speaking attempt record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "exerciseId": { "type": "string" },
+        "exerciseType": { "type": "string" },
+        "score": { "type": "integer" },
+        "recognizedText": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "lessonId", "exerciseId", "exerciseType", "score", "recognizedText", "durationSec", "createdAt"]
+    },
+    "StreakLog": {
+      "title": "StreakLog",
+      "description": "Daily study minutes, XP, and lessons completed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "minutesStudied": { "type": "integer" },
+        "xpEarned": { "type": "integer" },
+        "lessonsCompleted": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "minutesStudied", "xpEarned", "lessonsCompleted", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Opt-in weekly leaderboard entry without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "currentLevel": { "type": "string", "enum": ["A0", "A1", "A2", "B1", "B2"] },
+        "weeklyXp": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "optedIn": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "currentLevel", "weeklyXp", "streakDays", "optedIn", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, preferences, streaks, and speaking summary."
+    },
+    "/users/{userId}/progress/{lessonId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Completed lessons and best scores for a learner."
+    },
+    "/users/{userId}/reviews/{vocabId}": {
+      "schema": { "$ref": "#/entities/ReviewItem" },
+      "description": "SM-2 spaced repetition queue items for a learner."
+    },
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/Attempt" },
+      "description": "Exercise and speaking practice attempt logs."
+    },
+    "/users/{userId}/streakLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/StreakLog" },
+      "description": "Daily XP and study duration logs."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Opt-in weekly leaderboard public non-PII stats."
+    }
+  }
+}

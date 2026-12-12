@@ -1,0 +1,334 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLevel(level) {
+      return level is string && level in ['A0', 'A1', 'A2', 'B1', 'B2'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             isValidLevel(data.currentLevel) &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes in [5, 10, 15, 20] &&
+             data.preferredAccent is string && data.preferredAccent in ['US', 'UK'] &&
+             data.speechRate is number && data.speechRate >= 0.5 && data.speechRate <= 1.5 &&
+             data.arabicHelpEnabled is bool &&
+             data.leaderboardOptIn is bool &&
+             data.microModeEnabled is bool &&
+             data.darkModePref is string && data.darkModePref in ['SYSTEM', 'LIGHT', 'DARK'] &&
+             data.fontScalePref is string && data.fontScalePref in ['NORMAL', 'LARGE'] &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+             data.studyMinutesTotal is int && data.studyMinutesTotal >= 0 && data.studyMinutesTotal <= 1000000 &&
+             data.wordsLearnedCount is int && data.wordsLearnedCount >= 0 && data.wordsLearnedCount <= 100000 &&
+             data.speakingAccuracySum is number && data.speakingAccuracySum >= 0 &&
+             data.speakingAttemptsCount is int && data.speakingAttemptsCount >= 0 && data.speakingAttemptsCount <= 1000000 &&
+             data.lastActiveDate is string && data.lastActiveDate.size() <= 20 &&
+             data.placementCompleted is bool &&
+             data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+             data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+             data.reminderEnabled is bool;
+    }
+
+    function isValidUserProgress(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 128 &&
+             data.unitId is string && data.unitId.size() >= 1 && data.unitId.size() <= 128 &&
+             isValidLevel(data.levelId) &&
+             data.completed is bool &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100 &&
+             data.attemptsCount is int && data.attemptsCount >= 0 && data.attemptsCount <= 10000;
+    }
+
+    function isValidReviewItem(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.vocabId is string && data.vocabId.size() >= 1 && data.vocabId.size() <= 128 &&
+             data.word is string && data.word.size() >= 1 && data.word.size() <= 100 &&
+             data.ipa is string && data.ipa.size() <= 100 &&
+             data.meaningAr is string && data.meaningAr.size() >= 1 && data.meaningAr.size() <= 200 &&
+             data.exampleEn is string && data.exampleEn.size() <= 300 &&
+             data.exampleAr is string && data.exampleAr.size() <= 300 &&
+             data.soundTipAr is string && data.soundTipAr.size() <= 300 &&
+             isValidLevel(data.levelId) &&
+             data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 4.0 &&
+             data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 3650 &&
+             data.repetitions is int && data.repetitions >= 0 && data.repetitions <= 10000 &&
+             data.dueAtMillis is int && data.dueAtMillis >= 0 &&
+             data.lastQuality is int && data.lastQuality >= 0 && data.lastQuality <= 5 &&
+             data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= 10000 &&
+             data.savedByUser is bool;
+    }
+
+    function isValidAttempt(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 128 &&
+             data.exerciseId is string && data.exerciseId.size() >= 1 && data.exerciseId.size() <= 128 &&
+             data.exerciseType is string && data.exerciseType.size() >= 1 && data.exerciseType.size() <= 64 &&
+             data.score is int && data.score >= 0 && data.score <= 100 &&
+             data.recognizedText is string && data.recognizedText.size() <= 500 &&
+             data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 7200;
+    }
+
+    function isValidStreakLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 20 &&
+             data.minutesStudied is int && data.minutesStudied >= 0 && data.minutesStudied <= 1440 &&
+             data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 100000 &&
+             data.lessonsCompleted is int && data.lessonsCompleted >= 0 && data.lessonsCompleted <= 500;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             isValidLevel(data.currentLevel) &&
+             data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 10000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.optedIn is bool;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'currentLevel', 'dailyGoalMinutes',
+                         'preferredAccent', 'speechRate', 'arabicHelpEnabled', 'leaderboardOptIn',
+                         'microModeEnabled', 'darkModePref', 'fontScalePref', 'streakDays',
+                         'totalXp', 'studyMinutesTotal', 'wordsLearnedCount', 'speakingAccuracySum',
+                         'speakingAttemptsCount', 'lastActiveDate', 'placementCompleted',
+                         'reminderHour', 'reminderMinute', 'reminderEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'currentLevel', 'dailyGoalMinutes',
+                         'preferredAccent', 'speechRate', 'arabicHelpEnabled', 'leaderboardOptIn',
+                         'microModeEnabled', 'darkModePref', 'fontScalePref', 'streakDays',
+                         'totalXp', 'studyMinutesTotal', 'wordsLearnedCount', 'speakingAccuracySum',
+                         'speakingAttemptsCount', 'lastActiveDate', 'placementCompleted',
+                         'reminderHour', 'reminderMinute', 'reminderEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'currentLevel', 'dailyGoalMinutes', 'preferredAccent',
+                         'speechRate', 'arabicHelpEnabled', 'leaderboardOptIn', 'microModeEnabled',
+                         'darkModePref', 'fontScalePref', 'streakDays', 'totalXp',
+                         'studyMinutesTotal', 'wordsLearnedCount', 'speakingAccuracySum',
+                         'speakingAttemptsCount', 'lastActiveDate', 'placementCompleted',
+                         'reminderHour', 'reminderMinute', 'reminderEnabled', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /progress/{lessonId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(lessonId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(lessonId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().lessonId == lessonId &&
+                         incoming().keys().hasAll([
+                           'userId', 'lessonId', 'unitId', 'levelId', 'completed',
+                           'bestScore', 'attemptsCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'lessonId', 'unitId', 'levelId', 'completed',
+                           'bestScore', 'attemptsCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidUserProgress(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(lessonId) &&
+                         request.auth.uid == userId &&
+                         isValidUserProgress(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().lessonId == existing().lessonId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completed', 'bestScore', 'attemptsCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(lessonId) && request.auth.uid == userId;
+      }
+
+      match /reviews/{vocabId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(vocabId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(vocabId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().vocabId == vocabId &&
+                         incoming().keys().hasAll([
+                           'userId', 'vocabId', 'word', 'ipa', 'meaningAr', 'exampleEn',
+                           'exampleAr', 'soundTipAr', 'levelId', 'easeFactor', 'intervalDays',
+                           'repetitions', 'dueAtMillis', 'lastQuality', 'wrongCount',
+                           'savedByUser', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'vocabId', 'word', 'ipa', 'meaningAr', 'exampleEn',
+                           'exampleAr', 'soundTipAr', 'levelId', 'easeFactor', 'intervalDays',
+                           'repetitions', 'dueAtMillis', 'lastQuality', 'wrongCount',
+                           'savedByUser', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidReviewItem(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(vocabId) &&
+                         request.auth.uid == userId &&
+                         isValidReviewItem(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().vocabId == existing().vocabId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'easeFactor', 'intervalDays', 'repetitions', 'dueAtMillis',
+                           'lastQuality', 'wrongCount', 'savedByUser', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(vocabId) && request.auth.uid == userId;
+      }
+
+      match /attempts/{attemptId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(attemptId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(attemptId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'lessonId', 'exerciseId', 'exerciseType',
+                           'score', 'recognizedText', 'durationSec', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'lessonId', 'exerciseId', 'exerciseType',
+                           'score', 'recognizedText', 'durationSec', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidAttempt(incoming());
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(attemptId) && request.auth.uid == userId;
+      }
+
+      match /streakLogs/{dateKey} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(dateKey) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(dateKey) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().dateKey == dateKey &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'minutesStudied', 'xpEarned',
+                           'lessonsCompleted', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'minutesStudied', 'xpEarned',
+                           'lessonsCompleted', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidStreakLog(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(dateKey) &&
+                         request.auth.uid == userId &&
+                         isValidStreakLog(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'minutesStudied', 'xpEarned', 'lessonsCompleted', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(dateKey) && request.auth.uid == userId;
+      }
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || existing().optedIn == true);
+      allow list: if isSignedIn() && resource.data.optedIn == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'currentLevel', 'weeklyXp',
+                         'streakDays', 'optedIn', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'currentLevel', 'weeklyXp',
+                         'streakDays', 'optedIn', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidLeaderboardEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'currentLevel', 'weeklyXp', 'streakDays', 'optedIn', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+  }
+}
